@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Birthday Wishes</title>
+  <style>
+    *{margin:0;padding:0;box-sizing:border-box;font-family:Segoe UI,sans-serif}
+    body{min-height:100vh;background:linear-gradient(to bottom,#ff4d6d,#ff758f);color:#fff;overflow-x:hidden}
+    canvas{position:fixed;inset:0;pointer-events:none}
+    .bg{position:fixed;inset:0;z-index:-1;overflow:hidden}
+    .balloon{position:absolute;bottom:-150px;width:60px;height:80px;background:red;border-radius:50%;animation:float 10s linear infinite}
+    .balloon::after{content:"";position:absolute;bottom:-40px;left:50%;width:2px;height:40px;background:#fff}
+    @keyframes float{from{transform:translateY(0)}to{transform:translateY(-120vh)}}
+    .home{min-height:100vh;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;padding:20px}
+    h1{font-size:clamp(2rem,5vw,4rem);margin-bottom:20px}
+    .input-box{background:rgba(255,255,255,.2);padding:20px;border-radius:15px}
+    input{padding:12px;border-radius:8px;border:none;width:220px}
+    button{margin-top:10px;padding:12px 20px;border:none;border-radius:8px;background:#ffcc00;font-weight:700;cursor:pointer}
+    .wishes{display:none;margin-top:30px}
+    .carousel{margin-top:40px;width:300px;height:200px;perspective:1000px}
+    .track{position:relative;width:100%;height:100%;transform-style:preserve-3d;animation:spin 18s linear infinite}
+    .track img{position:absolute;width:220px;height:150px;left:40px;top:25px;border-radius:15px}
+    @keyframes spin{from{transform:rotateY(0)}to{transform:rotateY(360deg)}}
+          .carousel {
+        margin-top: 50px;
+        perspective: 1200px;
+        height: 300px;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+      }
+
+      .cylinder {
+        position: relative;
+        width: 220px;
+        height: 150px;
+        transform-style: preserve-3d;
+        animation: spin 20s linear infinite;
+      }
+
+      .cylinder img {
+        position: absolute;
+        width: 220px;
+        height: 150px;
+        object-fit: cover;
+        border-radius: 15px;
+        box-shadow: 0 10px 20px rgba(0,0,0,0.5);
+      }
+
+      @keyframes spin {
+        from { transform: rotateY(0deg); }
+        to { transform: rotateY(360deg); }
+      }
+
+  </style>
+</head>
+<body>
+
+<div class="bg" id="bg"></div>
+<canvas id="fireworksCanvas"></canvas>
+
+<!-- LOCAL AUDIO (REQUIRED) -->
+<!-- Wishes Music -->
+  <audio id="wishMusic" preload="auto"></audio>
+
+<section class="home">
+  <h1>🎂 Happy Birthday 🎂</h1>
+  <div class="input-box">
+    <p>🔊 Click Celebrate to play music</p>
+    <input id="nameInput" placeholder="Enter Name" />
+    <button id="celebrateBtn">Celebrate 🎉</button>
+  </div>
+
+  <div class="wishes" id="wishes">
+    <h2 id="wishText"></h2>
+      <div class="carousel">
+        <div class="cylinder">
+          <img src="photos/p1.jpg">
+          <img src="photos/p2.jpg">
+          <img src="photos/p3.jpg">
+          <img src="photos/p4.jpg">
+          <img src="photos/p5.jpg">
+          <img src="photos/p6.jpg">
+        </div>
+      </div>
+  </div>
+</section>
+
+<script>
+  const PASSWORD = "birthday@123";
+  const entered = prompt("Enter password to open this birthday site");
+
+  if (entered !== PASSWORD) {
+    document.body.innerHTML = "<h1 style='color:white;text-align:center;margin-top:40vh'>❌ Access Denied</h1>";
+    throw new Error("Unauthorized");
+  }
+ </script>
+
+<script>
+
+  const imgs = document.querySelectorAll(".cylinder img");
+  const angle = 360 / imgs.length;
+
+  imgs.forEach((img, i) => {
+    img.style.transform = `rotateY(${i * angle}deg) translateZ(350px)`;
+  });
+
+/* BALLOONS */
+const bg=document.getElementById('bg');
+for(let i=0;i<15;i++){const b=document.createElement('div');b.className='balloon';b.style.left=Math.random()*100+'vw';b.style.animationDuration=6+Math.random()*6+'s';bg.appendChild(b)}
+
+/* FIREWORKS */
+const canvas=document.getElementById('fireworksCanvas');
+const ctx=canvas.getContext('2d');
+canvas.width=innerWidth;canvas.height=innerHeight;
+let parts=[];
+function fireworks(){setInterval(()=>{const x=Math.random()*canvas.width,y=Math.random()*canvas.height/2;for(let i=0;i<40;i++)parts.push({x,y,vx:(Math.random()-.5)*6,vy:(Math.random()-.5)*6,l:60})},800)}
+(function anim(){ctx.clearRect(0,0,canvas.width,canvas.height);for(let i=parts.length-1;i>=0;i--){let p=parts[i];p.x+=p.vx;p.y+=p.vy;p.l--;ctx.fillStyle=`hsl(${Math.random()*360},100%,60%)`;ctx.fillRect(p.x,p.y,3,3);if(p.l<=0)parts.splice(i,1)}requestAnimationFrame(anim)})();
+
+/* MUSIC – 100% WORKING METHOD */
+const music=document.getElementById('wishMusic');
+// 👉 YOU MUST PLACE THIS FILE NEXT TO index.html
+music.src='suswagatham_birthday.mp3';
+
+function showWish() {
+      const name = document.getElementById('nameInput').value.trim();
+      if (!name) {
+        alert('Please enter a name');
+        return;
+      }
+
+      document.getElementById('wishText').innerHTML = `🎉 Happy Birthday <b>${name}</b>! 🎂<br>May all your dreams come true ❤️`;
+      document.getElementById('wishes').style.display = 'block';
+
+      const wishMusic = document.getElementById('wishMusic');
+      wishMusic.src = 'suswagatham_birthday.mp3';
+      wishMusic.currentTime = 0;
+
+      wishMusic.play()
+        .then(() => console.log('✅ Music playing'))
+        .catch(err => {
+          console.error('❌ Audio play failed:', err);
+          alert('Audio blocked. Click anywhere on the page once, then press Celebrate again.');
+        });
+
+      startFireworks();
+    }
+
+celebrateBtn.onclick=showWish;
+</script>
+</body>
+</html>
